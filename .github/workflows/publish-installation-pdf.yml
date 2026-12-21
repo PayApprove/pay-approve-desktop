@@ -1,4 +1,4 @@
-name: Publish installation PDF
+name: Publish installation documentation
 
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Upload and verify PDF in existing private release
+      - name: Upload and verify documentation in existing release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,9 +33,14 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
-            version="$(gh api "repos/$GITHUB_REPOSITORY/contents/documentation-release.json?ref=$GITHUB_SHA" --jq .content | base64 --decode | jq -er '.version | strings')"
+            gh api "repos/$GITHUB_REPOSITORY/contents/documentation-release.json?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$RUNNER_TEMP/documentation-request.json"
+            version="$(jq -er '.version | strings' "$RUNNER_TEMP/documentation-request.json")"
+            replace="$(jq -r '.replace == true' "$RUNNER_TEMP/documentation-request.json")"
+            refresh="$(jq -r '.refresh_description == true' "$RUNNER_TEMP/documentation-request.json")"
           else
             version="$INPUT_VERSION"
+            replace=false
+            refresh=false
           fi
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version"; exit 1; }
           tag="v$version"
@@ -43,15 +48,35 @@ jobs:
           out="$RUNNER_TEMP/payapprove-guide"
           mkdir -p "$out/download" "$out/verify"
           gh api "repos/$GITHUB_REPOSITORY/contents/docs/$name?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$out/download/$name"
+          gh api "repos/$GITHUB_REPOSITORY/contents/INSTALLATION.md?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$out/download/INSTALLATION.md"
+          [[ -s "$out/download/INSTALLATION.md" ]] || { echo "Missing installation instructions"; exit 1; }
           [[ "$(head -c 5 "$out/download/$name")" == '%PDF-' ]] || { echo "Not a PDF"; exit 1; }
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets,url > "$out/release.json"
           jq -e '.isDraft == false' "$out/release.json" >/dev/null
-          if jq -e --arg name "$name" 'any(.assets[]; .name == $name)' "$out/release.json" >/dev/null; then
-            echo "Asset already exists; verifying it without replacing."
+          if [[ "$replace" == true ]]; then
+            gh release upload "$tag" "$out/download/$name" "$out/download/INSTALLATION.md" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release upload "$tag" "$out/download/$name" --repo "$GITHUB_REPOSITORY"
+            for asset in "$name" INSTALLATION.md; do
+              if jq -e --arg name "$asset" 'any(.assets[]; .name == $name)' "$out/release.json" >/dev/null; then
+                echo "Asset already exists: $asset"
+              else
+                gh release upload "$tag" "$out/download/$asset" --repo "$GITHUB_REPOSITORY"
+              fi
+            done
           fi
-          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir "$out/verify"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$name" --pattern INSTALLATION.md --dir "$out/verify"
           cmp "$out/download/$name" "$out/verify/$name"
+          if [[ "$replace" == true ]]; then
+            cmp "$out/download/INSTALLATION.md" "$out/verify/INSTALLATION.md"
+          fi
           sha256sum "$out/verify/$name"
+          if [[ "$refresh" == true ]]; then
+            printf '%s\n' \
+              "Kostenlose, unsignierte Windows-Freeware (64 Bit) von Rainer Ehrens." \
+              "" \
+              "Setup- und Portable-Version, SHA-256-Prüfsummen und Installationsanleitung als PDF. Der Download ist öffentlich; ein GitHub-Konto ist nicht erforderlich." \
+              "Bitte vor dem Start die Prüfsumme verifizieren. Windows kann SmartScreen-Warnungen anzeigen. Sicherheitshinweise in der Installationsanleitung beachten." \
+              > "$out/release-notes.md"
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$out/release-notes.md"
+          fi
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,url --jq '{url, assets: [.assets[].name]}'

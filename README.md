@@ -3,26 +3,20 @@
 Kostenlose Freeware von **Rainer Ehrens** für die lokale Prüfung von
 ADP-Zahlungsvorschlagslisten in Verbindung mit dem DocuBizz-Viewer.
 
-Dieses private Repository ist ausschließlich für die Windows-Downloads und
-deren Dokumentation bestimmt. Der Anwendungsquellcode wird hier nicht abgelegt.
+Dieses öffentliche Repository dient der Bereitstellung der fertigen Windows-Versionen
+und ihrer Dokumentation. Ein GitHub-Konto ist für den Download nicht erforderlich.
 
-## Downloads
-
-- [Alle dauerhaft veröffentlichten Versionen](../../releases)
-- [Installationsanleitung als PDF für Version 0.1.0](docs/PayApprove-Desktop-Installationsanleitung-0.1.0.pdf)
-- [Installationsanleitung (Markdown)](INSTALLATION.md)
-- [Windows-Build 0.1.0 (vorläufiges, zeitlich begrenztes ZIP-Artefakt)](https://github.com/PayApprove/payapprove/actions/runs/50826256396)
-- [Verifizierte SHA-256-Prüfsummen für Build 0.1.0](SHA256SUMS-0.1.0.txt)
-
-Jede veröffentlichte Version enthält:
+## Downloads – Version 0.1.0
 
 | Datei | Verwendung |
 | --- | --- |
-| `PayApprove-Desktop-Setup-<Version>-x64.exe` | Installationsversion |
-| `PayApprove-Desktop-Portable-<Version>-x64.exe` | Ohne Installation starten |
-| `SHA256SUMS.txt` | SHA-256-Prüfsummen beider EXEs |
-| `INSTALLATION.md` | Anleitung und Sicherheitshinweise |
-| `PayApprove-Desktop-Installationsanleitung-<Version>.pdf` | Kundenanleitung mit Downloadlinks (ab Version 0.1.0) |
+| [Setup (64 Bit)](https://github.com/PayApprove/pay-approve-desktop/releases/download/v0.1.0/PayApprove-Desktop-Setup-0.1.0-x64.exe) | Installationsversion |
+| [Portable (64 Bit)](https://github.com/PayApprove/pay-approve-desktop/releases/download/v0.1.0/PayApprove-Desktop-Portable-0.1.0-x64.exe) | Ohne Installation starten |
+| [SHA256SUMS.txt](https://github.com/PayApprove/pay-approve-desktop/releases/download/v0.1.0/SHA256SUMS.txt) | SHA-256-Prüfsummen beider EXEs |
+| [Installationsanleitung als PDF](https://github.com/PayApprove/pay-approve-desktop/releases/download/v0.1.0/PayApprove-Desktop-Installationsanleitung-0.1.0.pdf) | Kundenanleitung mit Downloadlinks |
+| [Installationsanleitung (Markdown)](INSTALLATION.md) | Anleitung und Sicherheitshinweise |
+
+[Alle veröffentlichten Versionen](https://github.com/PayApprove/pay-approve-desktop/releases) · [Aktuelles Release](https://github.com/PayApprove/pay-approve-desktop/releases/latest)
 
 Windows 10/11, 64 Bit. Die EXEs sind bewusst **nicht digital signiert**.
 Bei SmartScreen-Warnungen bitte die Anleitung beachten und keine
@@ -38,11 +32,12 @@ Herausgebersignatur.
 - Nur der DocuBizz-Viewer benötigt eine Internetverbindung; das Kennwort
   wird nicht in PayApprove gespeichert.
 
+
 ## Veröffentlichung
 
-Repository und Releases bleiben **privat**. Nur berechtigte GitHub-Nutzer
-können sie herunterladen. Der Herausgeber kann die fertigen Dateien
-anschließend direkt an seine Kunden weitergeben.
+PayApprove Desktop wird als kostenlose Freeware bereitgestellt. Dieses
+Download-Repository ist kein Open-Source-Angebot; das Entwicklungsrepository
+bleibt privat.
 
-Für die Übernahme eines geprüften Windows-Builds in eine dauerhafte Release-Version
-siehe [RELEASE-PROZESS.md](RELEASE-PROZESS.md).
+Für die Übernahme eines geprüften Windows-Builds in eine dauerhaft verfügbare
+Release-Version siehe [RELEASE-PROZESS.md](RELEASE-PROZESS.md).

@@ -9,8 +9,9 @@ Es ist keine Registrierung bei PayApprove nötig.
 
 ## 1. Download und Auswahl
 
-Lade die Dateien nur aus der offiziellen PayApprove-Veröffentlichung herunter.
-Falls du ein ZIP-Paket erhältst, entpacke es vollständig in einen lokalen Ordner.
+Lade die Dateien nur aus der [offiziellen PayApprove-Veröffentlichung](https://github.com/PayApprove/pay-approve-desktop/releases/latest)
+herunter. Der Download ist öffentlich; ein GitHub-Konto ist nicht erforderlich.
+Bei einem ZIP-Paket entpacke die Dateien vollständig in einen lokalen Ordner.
 Die folgenden Dateien gehören zur jeweiligen Version:
 
 | Datei | Zweck |
@@ -19,6 +20,7 @@ Die folgenden Dateien gehören zur jeweiligen Version:
 | `PayApprove-Desktop-Portable-<Version>-x64.exe` | Direkter Start ohne Installation |
 | `SHA256SUMS.txt` | SHA-256-Prüfsummen für beide EXE-Dateien |
 | `INSTALLATION.md` | Diese Anleitung |
+| `PayApprove-Desktop-Installationsanleitung-<Version>.pdf` | Kundenanleitung mit Downloadlinks |
 
 Die Setup- und Portable-Version bieten dieselbe Funktionalität. Eine
 Node.js-Installation oder ein eigener Server sind nicht erforderlich.
