@@ -1,0 +1,2 @@
+a4d808bd4bf3b356bb165c2b5aa90f6385f2083dd74e3c88aa1c8d5a89815e29  PayApprove-Desktop-Portable-0.1.0-x64.exe
+cba398d8151f4a72c77dd02a8607f0ad8b1dc5cfc1e3a87a1b33419c4d890a5d  PayApprove-Desktop-Setup-0.1.0-x64.exe

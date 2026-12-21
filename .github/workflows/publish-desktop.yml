@@ -1,0 +1,134 @@
+name: Publish PayApprove Desktop
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versionsnummer ohne v (z. B. 0.1.0)'
+        required: true
+        default: '0.1.0'
+        type: string
+      source_run_id:
+        description: 'Run-ID des erfolgreichen Windows-Builds in PayApprove/payapprove'
+        required: true
+        default: '50826256396'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-payapprove-desktop
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+      SOURCE_REPO: PayApprove/payapprove
+      SOURCE_WORKFLOW_ID: '462352360'
+      RELEASE_DIR: ${{ runner.temp }}/payapprove-release
+
+    steps:
+      - name: Validate release inputs and source build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PAYAPPROVE_BUILD_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version"; exit 1; }
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "Invalid source run ID"; exit 1; }
+          [[ -n "${GH_TOKEN:-}" ]] || { echo "Repository secret PAYAPPROVE_BUILD_READ_TOKEN is missing"; exit 1; }
+          gh api "repos/$SOURCE_REPO/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/payapprove-source-run.json"
+          jq -e --arg repo "$SOURCE_REPO" --argjson workflow "$SOURCE_WORKFLOW_ID" '
+            .status == "completed" and
+            .conclusion == "success" and
+            .workflow_id == $workflow and
+            .head_branch == "windows-desktop" and
+            .head_repository.full_name == $repo
+          ' "$RUNNER_TEMP/payapprove-source-run.json" >/dev/null
+          mkdir -p "$RELEASE_DIR"
+          gh run download "$SOURCE_RUN_ID" --repo "$SOURCE_REPO" \
+            --name PayApprove-Desktop-Windows-x64 --dir "$RELEASE_DIR"
+
+      - name: Validate exact release files and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RELEASE_DIR"
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import pathlib
+          import re
+          version = os.environ["VERSION"]
+          exes = {f"PayApprove-Desktop-{kind}-{version}-x64.exe" for kind in ("Portable", "Setup")}
+          expected = exes | {"INSTALLATION.md", "SHA256SUMS.txt"}
+          actual = {p.name for p in pathlib.Path(".").iterdir()}
+          if actual != expected:
+              raise SystemExit(f"Unexpected release files: {sorted(actual ^ expected)}")
+          for name in expected:
+              if not pathlib.Path(name).is_file() or pathlib.Path(name).is_symlink():
+                  raise SystemExit(f"Unexpected file type: {name}")
+          lines = pathlib.Path("SHA256SUMS.txt").read_text(encoding="ascii").splitlines()
+          if len(lines) != 2:
+              raise SystemExit("Expected exactly two SHA-256 entries")
+          seen = set()
+          for line in lines:
+              match = re.fullmatch(r"([a-f0-9]{64})  (.+)", line)
+              if not match:
+                  raise SystemExit("Invalid SHA-256 manifest line")
+              digest, name = match.groups()
+              if name not in exes or name in seen:
+                  raise SystemExit(f"Unexpected checksum entry: {name}")
+              seen.add(name)
+              path = pathlib.Path(name)
+              if path.stat().st_size < 1_000_000:
+                  raise SystemExit(f"Unexpectedly small EXE: {name}")
+              with path.open("rb") as binary:
+                  if binary.read(2) != b"MZ":
+                      raise SystemExit(f"EXE does not have a Windows executable header: {name}")
+                  binary.seek(0)
+                  actual_digest = hashlib.file_digest(binary, "sha256").hexdigest()
+              if actual_digest != digest:
+                  raise SystemExit(f"Checksum mismatch: {name}")
+              print(f"Verified: {name}  {digest}")
+          if seen != exes or pathlib.Path("INSTALLATION.md").stat().st_size == 0:
+              raise SystemExit("Incomplete release")
+          PY
+
+      - name: Create permanent private release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag already exists; refusing to overwrite"
+            exit 1
+          fi
+          source_sha="$(jq -er '.head_sha' "$RUNNER_TEMP/payapprove-source-run.json")"
+          notes="$RUNNER_TEMP/payapprove-release-notes.md"
+          printf '%s\n' \
+            "Kostenlose, unsignierte Windows-Freeware (64 Bit) von Rainer Ehrens." \
+            "" \
+            "Setup- und Portable-Version, SHA-256-Prüfsummen und Installationsanleitung." \
+            "Bitte vor dem Start die Prüfsumme verifizieren. Windows kann SmartScreen-Warnungen anzeigen." \
+            "" \
+            "Geprüfter [Windows-Build]($GITHUB_SERVER_URL/$SOURCE_REPO/actions/runs/$SOURCE_RUN_ID), Quellcommit: $source_sha." \
+            > "$notes"
+          gh release create "$tag" \
+            "$RELEASE_DIR/PayApprove-Desktop-Setup-$VERSION-x64.exe" \
+            "$RELEASE_DIR/PayApprove-Desktop-Portable-$VERSION-x64.exe" \
+            "$RELEASE_DIR/SHA256SUMS.txt" "$RELEASE_DIR/INSTALLATION.md" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "PayApprove Desktop $VERSION" --notes-file "$notes"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,url \
+            --jq '{url, assets: [.assets[].name]}' > "$RUNNER_TEMP/payapprove-release-result.json"
+          jq -e --arg version "$VERSION" '.assets | sort == (["INSTALLATION.md", "SHA256SUMS.txt", ("PayApprove-Desktop-Portable-" + $version + "-x64.exe"), ("PayApprove-Desktop-Setup-" + $version + "-x64.exe")] | sort)' \
+            "$RUNNER_TEMP/payapprove-release-result.json" >/dev/null
+          cat "$RUNNER_TEMP/payapprove-release-result.json"
