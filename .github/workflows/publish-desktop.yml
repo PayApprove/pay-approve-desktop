@@ -1,6 +1,10 @@
 name: Publish PayApprove Desktop
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'release-request.json'
   workflow_dispatch:
     inputs:
       version:
@@ -26,14 +30,33 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
-      VERSION: ${{ inputs.version }}
-      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
       SOURCE_REPO: PayApprove/payapprove
       SOURCE_WORKFLOW_ID: '462352360'
       RELEASE_DIR: ${{ runner.temp }}/payapprove-release
 
     steps:
-      - name: Validate release inputs and source build
+      - name: Resolve release request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/contents/release-request.json?ref=$GITHUB_SHA" --jq .content \
+              | base64 --decode > "$RUNNER_TEMP/payapprove-request.json"
+            VERSION="$(jq -er '.version | strings' "$RUNNER_TEMP/payapprove-request.json")"
+            SOURCE_RUN_ID="$(jq -er '.source_run_id | strings' "$RUNNER_TEMP/payapprove-request.json")"
+          else
+            VERSION="$INPUT_VERSION"
+            SOURCE_RUN_ID="$INPUT_SOURCE_RUN_ID"
+          fi
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version"; exit 1; }
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "Invalid source run ID"; exit 1; }
+          printf 'VERSION=%s\nSOURCE_RUN_ID=%s\n' "$VERSION" "$SOURCE_RUN_ID" >> "$GITHUB_ENV"
+
+      - name: Validate source build
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.PAYAPPROVE_BUILD_READ_TOKEN }}

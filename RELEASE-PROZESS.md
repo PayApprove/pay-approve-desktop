@@ -53,6 +53,20 @@ Release-Prozess vor dem Ablauf ausführen. Die fertigen Release-Assets
 bleiben unabhängig vom ursprünglichen Artefakt verfügbar, bis die
 Release-Version bewusst entfernt wird.
 
+Alternativ löst ein Commit der Datei `release-request.json` auf `main`
+den gleichen Workflow aus. Beispiel:
+
+```json
+{
+  "version": "0.1.0",
+  "source_run_id": "50826256396"
+}
+```
+
+Darin stehen nur Versionsnummer und Build-ID, niemals Zugangsdaten.
+Damit kann der Release-Prozess nach einmaliger Einrichtung auch durch
+eine gezielte Commit-Aktion gestartet werden.
+
 ## Manuelle Alternative ohne Token
 
 Das authentifizierte GitHub-Konto des Herausgebers kann das ZIP-Artefakt
