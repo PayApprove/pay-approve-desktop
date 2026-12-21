@@ -32,7 +32,6 @@ jobs:
     env:
       SOURCE_REPO: PayApprove/payapprove
       SOURCE_WORKFLOW_ID: '462352360'
-      RELEASE_DIR: ${{ runner.temp }}/payapprove-release
 
     steps:
       - name: Resolve release request
@@ -54,7 +53,7 @@ jobs:
           fi
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version"; exit 1; }
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "Invalid source run ID"; exit 1; }
-          printf 'VERSION=%s\nSOURCE_RUN_ID=%s\n' "$VERSION" "$SOURCE_RUN_ID" >> "$GITHUB_ENV"
+          printf 'VERSION=%s\nSOURCE_RUN_ID=%s\nRELEASE_DIR=%s\n' "$VERSION" "$SOURCE_RUN_ID" "$RUNNER_TEMP/payapprove-release" >> "$GITHUB_ENV"
 
       - name: Validate source build
         shell: bash
