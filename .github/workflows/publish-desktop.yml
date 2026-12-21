@@ -64,7 +64,16 @@ jobs:
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version"; exit 1; }
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "Invalid source run ID"; exit 1; }
           [[ -n "${GH_TOKEN:-}" ]] || { echo "Repository secret PAYAPPROVE_BUILD_READ_TOKEN is missing"; exit 1; }
-          gh api "repos/$SOURCE_REPO/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/payapprove-source-run.json"
+          echo "1/3 Checking read access to build repository $SOURCE_REPO"
+          if ! gh api "repos/$SOURCE_REPO" --jq .full_name; then
+            echo "::error::The configured token cannot read repository metadata for $SOURCE_REPO. Check the selected repository, resource owner, token status and organization approval."
+            exit 1
+          fi
+          echo "2/3 Checking Actions read access to workflow run $SOURCE_RUN_ID"
+          if ! gh api "repos/$SOURCE_REPO/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/payapprove-source-run.json"; then
+            echo "::error::Repository metadata is accessible, but Actions workflow run is not. Check Actions: Read-only permission and access to this run."
+            exit 1
+          fi
           jq -e --arg repo "$SOURCE_REPO" --argjson workflow "$SOURCE_WORKFLOW_ID" '
             .status == "completed" and
             .conclusion == "success" and
@@ -72,9 +81,18 @@ jobs:
             .head_branch == "windows-desktop" and
             .head_repository.full_name == $repo
           ' "$RUNNER_TEMP/payapprove-source-run.json" >/dev/null
+          echo "3/3 Checking and downloading Windows artifact"
+          if ! gh api "repos/$SOURCE_REPO/actions/runs/$SOURCE_RUN_ID/artifacts" > "$RUNNER_TEMP/payapprove-artifacts.json"; then
+            echo "::error::The workflow run is accessible, but its artifact listing cannot be read."
+            exit 1
+          fi
+          jq -e '.artifacts | map(select(.name == "PayApprove-Desktop-Windows-x64" and .expired == false)) | length == 1' "$RUNNER_TEMP/payapprove-artifacts.json" >/dev/null || { echo "::error::Required build artifact missing, expired or ambiguous"; exit 1; }
           mkdir -p "$RELEASE_DIR"
-          gh run download "$SOURCE_RUN_ID" --repo "$SOURCE_REPO" \
-            --name PayApprove-Desktop-Windows-x64 --dir "$RELEASE_DIR"
+          if ! gh run download "$SOURCE_RUN_ID" --repo "$SOURCE_REPO" \
+            --name PayApprove-Desktop-Windows-x64 --dir "$RELEASE_DIR"; then
+            echo "::error::The artifact is listed, but downloading it failed."
+            exit 1
+          fi
 
       - name: Validate exact release files and checksums
         shell: bash
