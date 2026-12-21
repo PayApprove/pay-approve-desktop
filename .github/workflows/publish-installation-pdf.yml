@@ -1,0 +1,57 @@
+name: Publish installation PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'documentation-release.json'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Existing release version (without v)'
+        required: true
+        default: '0.1.0'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-payapprove-desktop
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Upload and verify PDF in existing private release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            version="$(gh api "repos/$GITHUB_REPOSITORY/contents/documentation-release.json?ref=$GITHUB_SHA" --jq .content | base64 --decode | jq -er '.version | strings')"
+          else
+            version="$INPUT_VERSION"
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version"; exit 1; }
+          tag="v$version"
+          name="PayApprove-Desktop-Installationsanleitung-$version.pdf"
+          out="$RUNNER_TEMP/payapprove-guide"
+          mkdir -p "$out/download" "$out/verify"
+          gh api "repos/$GITHUB_REPOSITORY/contents/docs/$name?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$out/download/$name"
+          [[ "$(head -c 5 "$out/download/$name")" == '%PDF-' ]] || { echo "Not a PDF"; exit 1; }
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets,url > "$out/release.json"
+          jq -e '.isDraft == false' "$out/release.json" >/dev/null
+          if jq -e --arg name "$name" 'any(.assets[]; .name == $name)' "$out/release.json" >/dev/null; then
+            echo "Asset already exists; verifying it without replacing."
+          else
+            gh release upload "$tag" "$out/download/$name" --repo "$GITHUB_REPOSITORY"
+          fi
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir "$out/verify"
+          cmp "$out/download/$name" "$out/verify/$name"
+          sha256sum "$out/verify/$name"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,url --jq '{url, assets: [.assets[].name]}'

@@ -9,7 +9,8 @@ deren Dokumentation bestimmt. Der Anwendungsquellcode wird hier nicht abgelegt.
 ## Downloads
 
 - [Alle dauerhaft veröffentlichten Versionen](../../releases)
-- [Installationsanleitung](INSTALLATION.md)
+- [Installationsanleitung als PDF für Version 0.1.0](docs/PayApprove-Desktop-Installationsanleitung-0.1.0.pdf)
+- [Installationsanleitung (Markdown)](INSTALLATION.md)
 - [Windows-Build 0.1.0 (vorläufiges, zeitlich begrenztes ZIP-Artefakt)](https://github.com/PayApprove/payapprove/actions/runs/50826256396)
 - [Verifizierte SHA-256-Prüfsummen für Build 0.1.0](SHA256SUMS-0.1.0.txt)
 
@@ -21,6 +22,7 @@ Jede veröffentlichte Version enthält:
 | `PayApprove-Desktop-Portable-<Version>-x64.exe` | Ohne Installation starten |
 | `SHA256SUMS.txt` | SHA-256-Prüfsummen beider EXEs |
 | `INSTALLATION.md` | Anleitung und Sicherheitshinweise |
+| `PayApprove-Desktop-Installationsanleitung-<Version>.pdf` | Kundenanleitung mit Downloadlinks (ab Version 0.1.0) |
 
 Windows 10/11, 64 Bit. Die EXEs sind bewusst **nicht digital signiert**.
 Bei SmartScreen-Warnungen bitte die Anleitung beachten und keine
