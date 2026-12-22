@@ -25,3 +25,13 @@ Die PDF liegt im Ordner `docs` und wird über den Workflow
 Mit der Datei `documentation-release.json` kann eine entsprechende
 Dokumentationsveröffentlichung gezielt ausgelöst werden. Ein Update der
 Dokumentation verändert keine EXE-Dateien oder EXE-Prüfsummen.
+
+## Stabile Downloadlinks für Kunden
+
+Für Kunden ausschließlich den versionsunabhängigen Link
+https://github.com/PayApprove/pay-approve-desktop/releases/latest verwenden.
+Die README auf der Hauptseite verweist dauerhaft auf diesen Link und enthält
+keine fest verdrahteten EXE-Downloads. Git-Tags und alte PDF-Anleitungen sind
+historische Momentaufnahmen; bereits veröffentlichte Tags und geprüfte EXEs
+werden nicht nachträglich umgeschrieben. Nach jeder Veröffentlichung den
+Latest-Link auf die neue Release-Version und die fünf erwarteten Assets prüfen.
