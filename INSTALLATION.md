@@ -71,6 +71,8 @@ Deaktiviere keine Schutzfunktionen und umgehe keine Unternehmensrichtlinien.
 - **Portable:** Speichere die Portable-EXE in einem lokalen Ordner und
   starte sie direkt. Die Anwendung benötigt keinen Installationsassistenten.
 
+Ab Version 0.1.2 prüft PayApprove beim Programmstart im Hintergrund auf neue Versionen. Bei einem verfügbaren Update zeigt die Kopfzeile einen Hinweis, der die offizielle Downloadseite öffnet. Kein automatischer Download und keine automatische Installation. Die automatische Prüfung lässt sich unter Kundeneinstellungen → Software-Updates deaktivieren; eine manuelle Prüfung ist jederzeit möglich. Ohne Internet bleibt die lokale Prüfung nutzbar.
+
 Bei Updates die neue EXE und ihre Prüfsumme erneut prüfen. Die Kundeneinstellungen
 bleiben im selben Windows-Benutzerprofil erhalten, auch bei der Portable-Version.
 
@@ -97,12 +99,12 @@ bleiben im selben Windows-Benutzerprofil erhalten, auch bei der Portable-Version
 - Die Zahlungsliste wird nicht an PayApprove-Server hochgeladen. Die
   Originaldatei bleibt unverändert. Prüfentscheidungen werden bis zum
   Protokollexport im Arbeitsspeicher gehalten und gehen ohne Export verloren.
-- Nur der DocuBizz-Viewer ist online. Wähle für PDFs einen tatsächlich lokalen,
+- Neben dem DocuBizz-Viewer ist nur die optionale Versionsprüfung online. Sie fragt öffentliche Release-Metadaten bei GitHub ab und übermittelt keine Kunden-, Zahlungs- oder Zugangsdaten. Wähle für PDFs einen tatsächlich lokalen,
   nicht cloud-synchronisierten Ablageort.
 
 ## 7. Vor produktiver Nutzung
 
-Version 0.1.1 unterstützt textbasierte ADP-Listen einschließlich Crystal-Reports-Zahlungsvorschlägen mit separatem Zahlungsbetrag nach Skonto (max. 10 MB,
+Version 0.1.2 unterstützt textbasierte ADP-Listen einschließlich Crystal-Reports-Zahlungsvorschlägen mit separatem Zahlungsbetrag nach Skonto (max. 10 MB,
 100 Seiten, 2.000 Belege; kein OCR). Bitte prüfe vor produktivem Einsatz
 den Import, den realen DocuBizz-Zugang und das erzeugte Prüfprotokoll
 mit einer geeigneten Testliste. Der angegebene Prüfername ist eine lokale
