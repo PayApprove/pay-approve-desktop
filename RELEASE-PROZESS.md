@@ -20,7 +20,7 @@ Herausgeber die geprüften Dateien manuell als Release-Assets hochladen.
 
 ## Kundenanleitung
 
-Die PDF liegt im Ordner `docs` und wird über den Workflow
+Die versionsunabhängige Kundenanleitung liegt unter `docs/PayApprove-Desktop-Installationsanleitung.pdf`. Für jedes neue Release wird sie zusätzlich mit dem versionsbezogenen Dateinamen im Ordner `docs` hinterlegt und über den Workflow
 **Publish installation documentation** den Release-Assets hinzugefügt.
 Mit der Datei `documentation-release.json` kann eine entsprechende
 Dokumentationsveröffentlichung gezielt ausgelöst werden. Ein Update der
@@ -31,7 +31,5 @@ Dokumentation verändert keine EXE-Dateien oder EXE-Prüfsummen.
 Für Kunden ausschließlich den versionsunabhängigen Link
 https://github.com/PayApprove/pay-approve-desktop/releases/latest verwenden.
 Die README auf der Hauptseite verweist dauerhaft auf diesen Link und enthält
-keine fest verdrahteten EXE-Downloads. Git-Tags und alte PDF-Anleitungen sind
-historische Momentaufnahmen; bereits veröffentlichte Tags und geprüfte EXEs
-werden nicht nachträglich umgeschrieben. Nach jeder Veröffentlichung den
+keine fest verdrahteten EXE-Downloads. Git-Tags und ältere PDF-Anleitungen sind historische Momentaufnahmen. Die neue Kundenanleitung enthält ausschließlich den stabilen Downloadlink und keine statischen Prüfsummen; verwenden Sie diese Anleitung auch bei künftigen Releases. Bereits veröffentlichte Tags und geprüfte EXEs werden nicht nachträglich umgeschrieben. Nach jeder Veröffentlichung den
 Latest-Link auf die neue Release-Version und die fünf erwarteten Assets prüfen.

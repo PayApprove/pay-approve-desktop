@@ -17,11 +17,13 @@ Dieser Link führt bei jeder Veröffentlichung automatisch zur neuesten freigege
 | `PayApprove-Desktop-Setup-<Version>-x64.exe` | Installationsversion |
 | `PayApprove-Desktop-Portable-<Version>-x64.exe` | Ohne Installation starten |
 | `SHA256SUMS.txt` | SHA-256-Prüfsummen beider EXEs |
-| `PayApprove-Desktop-Installationsanleitung-<Version>.pdf` | Kundenanleitung mit Downloadlinks |
+| `PayApprove-Desktop-Installationsanleitung-<Version>.pdf` | Kundenanleitung mit dauerhaftem Downloadlink |
 
-Bitte immer die EXE und die Prüfsummendatei aus **demselben Release** verwenden. Versionsgebundene Links und alte PDF-Anleitungen bleiben auf die jeweilige historische Version festgelegt. GitHubs automatisch erzeugte „Source code“-Archive enthalten keine Windows-Installationsdateien.
+Bitte immer die EXE und die Prüfsummendatei aus **demselben Release** verwenden. Versionsgebundene Links bleiben auf die jeweilige historische Version festgelegt. Die neu gestaltete Kundenanleitung verweist dauerhaft auf das jeweils neueste Release. GitHubs automatisch erzeugte „Source code“-Archive enthalten keine Windows-Installationsdateien.
 
 [Alle veröffentlichten Versionen (Archiv)](https://github.com/PayApprove/pay-approve-desktop/releases) · [Installationsanleitung (aktuelle Fassung)](https://github.com/PayApprove/pay-approve-desktop/blob/main/INSTALLATION.md)
+
+**[Kundenanleitung als PDF](https://github.com/PayApprove/pay-approve-desktop/blob/main/docs/PayApprove-Desktop-Installationsanleitung.pdf)**
 
 PayApprove Desktop unterstützt Crystal-Reports-Zahlungsvorschlagslisten mit Skonto, Gutschriften und separatem Zahlungsbetrag.
 
