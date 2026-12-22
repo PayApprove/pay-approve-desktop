@@ -102,7 +102,7 @@ bleiben im selben Windows-Benutzerprofil erhalten, auch bei der Portable-Version
 
 ## 7. Vor produktiver Nutzung
 
-Die erste Version ist für textbasierte ADP-Listen vorgesehen (max. 10 MB,
+Version 0.1.1 unterstützt textbasierte ADP-Listen einschließlich Crystal-Reports-Zahlungsvorschlägen mit separatem Zahlungsbetrag nach Skonto (max. 10 MB,
 100 Seiten, 2.000 Belege; kein OCR). Bitte prüfe vor produktivem Einsatz
 den Import, den realen DocuBizz-Zugang und das erzeugte Prüfprotokoll
 mit einer geeigneten Testliste. Der angegebene Prüfername ist eine lokale

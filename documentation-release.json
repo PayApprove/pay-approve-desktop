@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "replace": true,
-  "refresh_description": true
+  "refresh_description": false
 }
